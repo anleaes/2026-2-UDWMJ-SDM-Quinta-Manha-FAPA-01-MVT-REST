@@ -1,9 +1,8 @@
-from django.db import models, transaction
+from django.db import models
 from batches.models import Batch
 from appointments.models import Appointment
 
 from datetime import date, timedelta
-from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 # Create your models here.
@@ -28,12 +27,11 @@ class Vaccination(models.Model):
     
     def apply(self):
         if self.batch.is_expired():
-            raise ValidationError('Este lote está vencido.')
-        with transaction.atomic():
-            if not self.batch.decrease_stock():
-                raise ValidationError('Este lote está sem estoque.')
-            self.applied_at = timezone.now()
-            self.save()
+            return 'Este lote está vencido.'
+        if not self.batch.decrease_stock():
+            return 'Este lote está sem estoque.'
+        self.applied_at = timezone.now()
+        self.save()
 
     def issue_certificate(self):
         from certificates.models import Certificate  # import aqui dentro evita import circular
