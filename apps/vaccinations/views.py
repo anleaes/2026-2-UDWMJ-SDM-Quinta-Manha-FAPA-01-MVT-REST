@@ -6,8 +6,6 @@ from .serializer import VaccinationSerializer
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.permissions import IsAuthenticated
 from django.contrib.auth.decorators import login_required
-
-from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
@@ -21,14 +19,16 @@ def add_vaccination(request):
         form = VaccinationForm(request.POST)
         if form.is_valid():
             f = form.save(commit=False)
-            try:
-                f.apply()
+            error = f.apply()
+            if error:
+                form.add_error('batch', error)
+            else:
+                form.save_m2m()
                 return redirect('vaccinations:list_vaccinations')
-            except DjangoValidationError as e:
-                form.add_error('batch', e.messages[0])
         context['form'] = form
         return render(request, template_name, context)
-    context['form'] = VaccinationForm()
+    form = VaccinationForm()
+    context['form'] = form
     return render(request, template_name, context)
 
 
@@ -79,13 +79,12 @@ class VaccinationViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         vaccination = Vaccination(**serializer.validated_data)
-        try:
-            vaccination.apply()
-        except DjangoValidationError as e:
-            raise serializers.ValidationError({'batch': e.messages})
+        error = vaccination.apply()
+        if error:
+            raise serializers.ValidationError({'batch': [error]})
         serializer.instance = vaccination
 
-    @action(detail=True, methods=['post'])
+    @action(detail=True, methods=['post'], url_path='emitir-certificado')
     def issue_certificate(self, request, pk=None):
         certificate = self.get_object().issue_certificate()
         return Response({'id': certificate.id, 'number': certificate.number}, status=201)
