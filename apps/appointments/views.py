@@ -20,6 +20,7 @@ def add_appointment(request):
         if form.is_valid():
             f = form.save(commit=False)
             f.save()
+            form.save_m2m()
             return redirect('appointments:list_appointments')
     form = AppointmentForm()
     context['form'] = form
