@@ -85,20 +85,20 @@ class AppointmentViewSet(viewsets.ModelViewSet):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
 
-    @action(detail=True, methods=['post'])
-    def confirmar(self, request, pk=None):
+    @action(detail=True, methods=['post'], url_path='confirmar')
+    def confirm(self, request, pk=None):
         appointment = self.get_object()
         appointment.confirm()
         return Response(self.get_serializer(appointment).data)
 
-    @action(detail=True, methods=['post'])
-    def completar(self, request, pk=None):
+    @action(detail=True, methods=['post'], url_path='concluir')
+    def complete(self, request, pk=None):
         appointment = self.get_object()
         appointment.complete()
         return Response(self.get_serializer(appointment).data)
 
-    @action(detail=True, methods=['post'])
-    def cancelar(self, request, pk=None):
+    @action(detail=True, methods=['post'], url_path='cancelar')
+    def cancel(self, request, pk=None):
         appointment = self.get_object()
         appointment.cancel()
         return Response(self.get_serializer(appointment).data)
