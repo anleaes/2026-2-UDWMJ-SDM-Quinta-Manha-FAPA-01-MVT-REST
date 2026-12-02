@@ -5,6 +5,3 @@ class AnimalForm(forms.ModelForm):
     class Meta:
         model = Animal
         exclude = ()
-        widgets = {
-            'birth_date': forms.DateInput(attrs={'type': 'date'}),
-        }
